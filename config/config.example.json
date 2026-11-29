@@ -289,7 +289,7 @@
       "emerging_threats": true,
       "feodo_tracker": true,
       "cins_army": true,
-      "abuse_ch_sslbl": true,
+      "netapi_honeypot": true,
       "spamhaus_drop": false,
       "spamhaus_edrop": false
     }

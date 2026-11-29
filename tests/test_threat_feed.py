@@ -133,7 +133,10 @@ class TestThreatFeedStats:
         feeds = {f["key"]: f for f in tf.get_stats()["feeds"]}
         assert feeds["emerging_threats"]["enabled"] is True
         assert feeds["feodo_tracker"]["enabled"]    is True
+        assert feeds["netapi_honeypot"]["enabled"]  is True
         assert feeds["spamhaus_drop"]["enabled"]    is False
+        # abuse.ch deprecated the SSLBL IP list on 2025-01-03
+        assert "abuse_ch_sslbl" not in feeds
 
     def test_config_disables_feed(self):
         from cnsl.threat_feed import ThreatFeed

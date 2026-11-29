@@ -12,7 +12,7 @@ Built-in public feeds (all free, no API key required):
   Emerging Threats      rules.emergingthreats.net            plain
   Feodo Tracker         feodotracker.abuse.ch                plain
   CINS Army             cinsscore.com                        plain
-  abuse.ch SSLBL        sslbl.abuse.ch                       plain
+  NetAPI Honeypot IPs   netapi.com                           plain
   Spamhaus DROP         spamhaus.org/drop                    CIDR
   Spamhaus EDROP        spamhaus.org/drop                    CIDR
 
@@ -29,7 +29,7 @@ Config (config.json):
       "emerging_threats": true,
       "feodo_tracker":    true,
       "cins_army":        true,
-      "abuse_ch_sslbl":   true,
+      "netapi_honeypot":  true,
       "spamhaus_drop":    false,
       "spamhaus_edrop":   false
     },
@@ -77,10 +77,13 @@ FEED_SOURCES: List[FeedSource] = [
         name = "CINS Army Score",
         url  = "https://cinsscore.com/list/ci-badguys.txt",
     ),
+    # Replaces the abuse.ch SSL Blacklist IP list, deprecated by abuse.ch on
+    # 2025-01-03 (the file now holds no addresses). IPs that attacked NetAPI
+    # honeypot sensors in the last 48 hours, updated hourly, CC BY 4.0.
     FeedSource(
-        key  = "abuse_ch_sslbl",
-        name = "abuse.ch SSL Blacklist",
-        url  = "https://sslbl.abuse.ch/blacklist/sslipblacklist.txt",
+        key  = "netapi_honeypot",
+        name = "NetAPI Honeypot Attacker IPs",
+        url  = "https://netapi.com/api2/netapi-compromised-ips.txt",
     ),
     FeedSource(
         key     = "spamhaus_drop",
@@ -142,7 +145,7 @@ class ThreatFeed:
         self._stats: Dict[str, FeedStats] = {}
         for src in FEED_SOURCES:
             enabled = self.feeds_cfg.get(src.key, src.key in {
-                "emerging_threats", "feodo_tracker", "cins_army", "abuse_ch_sslbl"
+                "emerging_threats", "feodo_tracker", "cins_army", "netapi_honeypot"
             })
             self._stats[src.key] = FeedStats(
                 key=src.key, name=src.name, enabled=enabled
