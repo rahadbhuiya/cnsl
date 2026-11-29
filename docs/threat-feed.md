@@ -11,7 +11,7 @@ immediately -- before detection thresholds are reached.
 | Emerging Threats Compromised IPs | `emerging_threats` | yes | Plain IPs |
 | Feodo Tracker Botnet C2 | `feodo_tracker` | yes | Plain IPs |
 | CINS Army Score | `cins_army` | yes | Plain IPs |
-| abuse.ch SSL Blacklist | `abuse_ch_sslbl` | yes | Plain IPs |
+| NetAPI Honeypot Attacker IPs | `netapi_honeypot` | yes | Plain IPs |
 | Spamhaus DROP | `spamhaus_drop` | -- | CIDR |
 | Spamhaus EDROP | `spamhaus_edrop` | -- | CIDR |
 
@@ -32,7 +32,7 @@ All feeds are free and require no API key.
     "emerging_threats": true,
     "feodo_tracker":    true,
     "cins_army":        true,
-    "abuse_ch_sslbl":   true,
+    "netapi_honeypot":  true,
     "spamhaus_drop":    false,
     "spamhaus_edrop":   false
   }

@@ -181,7 +181,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
             "emerging_threats": True,
             "feodo_tracker":    True,
             "cins_army":        True,
-            "abuse_ch_sslbl":   True,
+            "netapi_honeypot":  True,
             "spamhaus_drop":    False,
             "spamhaus_edrop":   False,
         },
