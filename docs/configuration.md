@@ -134,6 +134,17 @@ Download free at https://www.maxmind.com/en/geolite2/signup
 
 If `mmdb_path` is not set, CNSL falls back to ip-api.com (online, 45 req/min).
 
+To tag VPN, Tor and proxy addresses (`[PROXY/VPN]`, `[DATACENTER]`) with either backend, add [VPNDetection](https://vpndetection.io):
+```json
+"geoip": {
+  "mmdb_path": "/etc/cnsl/GeoLite2-City.mmdb",
+  "vpn_check": "vpndetection",
+  "vpndetection_api_key": ""
+}
+```
+
+It works without a key, and a free key keeps the VPN flag answered on every lookup. A flag the answer leaves out is left as the GeoIP backend set it.
+
 ---
 
 ## Dashboard Auth

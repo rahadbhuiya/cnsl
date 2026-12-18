@@ -222,6 +222,9 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         # Download free from https://www.maxmind.com/en/geolite2/signup
         # Falls back to ip-api.com (online, 45 req/min) if not set.
         "mmdb_path": None,
+        # "vpndetection" adds VPN, Tor and proxy flags beside either backend.
+        "vpn_check":            None,
+        "vpndetection_api_key": None,
     },
 
     #  Authentication (Phase 1) 
