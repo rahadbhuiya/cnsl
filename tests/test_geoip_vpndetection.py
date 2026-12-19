@@ -77,6 +77,11 @@ class TestLookupWithVpnCheck:
         asyncio.run(g.lookup("10.0.0.5"))
         assert calls == []
 
+    def test_invalid_ip_is_never_sent(self):
+        g, calls = self._geoip({"is_vpn": True})
+        r = asyncio.run(g.lookup("not-an-ip/path"))
+        assert r["backend"] == "unknown" and calls == []
+
     def test_key_goes_in_the_header(self):
         g = GeoIP({"geoip": {"vpn_check": "vpndetection", "vpndetection_api_key": "k"}})
         assert g._vpnd_key == "k" and g._vpn_check == "vpndetection"

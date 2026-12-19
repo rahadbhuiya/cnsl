@@ -44,6 +44,14 @@ _VPND_PROXY_FLAGS = (
 )
 
 
+def _is_valid_ip(ip: str) -> bool:
+    try:
+        ipaddress.ip_address(ip.split("%")[0])
+        return True
+    except ValueError:
+        return False
+
+
 def _is_private(ip: str) -> bool:
     try:
         addr = ipaddress.ip_address(ip.split("%")[0])
@@ -67,8 +75,8 @@ class GeoIP:
         self._cache: Dict[str, Dict] = {}
         self._lock      = asyncio.Lock()
         self._last_req  = 0.0
-        self._vpn_check = (geo_cfg.get("vpn_check") or "").lower()
-        self._vpnd_key  = geo_cfg.get("vpndetection_api_key") or ""
+        self._vpn_check = str(geo_cfg.get("vpn_check") or "").strip().lower()
+        self._vpnd_key  = str(geo_cfg.get("vpndetection_api_key") or "").strip()
 
         if self._mmdb_path:
             self._reader = self._load_mmdb(self._mmdb_path)
@@ -89,6 +97,8 @@ class GeoIP:
         return "maxmind" if self._reader else "ip-api"
 
     async def lookup(self, ip: str) -> Dict[str, Any]:
+        if not _is_valid_ip(ip):
+            return self._unknown()
         if _is_private(ip):
             # RFC1918/loopback/link-local -- never worth a DB lookup or an
             # outbound API call, and would just report "Unknown" anyway.
