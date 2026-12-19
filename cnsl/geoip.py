@@ -9,6 +9,10 @@ MaxMind setup (free):
   1. Register at https://www.maxmind.com/en/geolite2/signup
   2. Download GeoLite2-City.mmdb
   3. Set in config: "geoip": { "mmdb_path": "/etc/cnsl/GeoLite2-City.mmdb" }
+
+Optional VPN/proxy check, beside either backend (MaxMind answers no proxy flag):
+  "geoip": { "vpn_check": "vpndetection", "vpndetection_api_key": "" }
+  A free key from https://vpndetection.io keeps the VPN flag answered on every lookup.
 """
 
 from __future__ import annotations
@@ -31,6 +35,13 @@ _PRIVATE_NETS = [
 _API_URL     = "https://ip-api.com/json/{ip}?fields=status,country,countryCode,city,isp,org,as,proxy,hosting"
 _CACHE_TTL   = 3600 * 6   # 6h -- geo data rarely changes; keeps repeat lookups off the free API
 _REQUEST_GAP = 1.4        # ip-api.com's free tier is ~45 req/min; 1.4s spacing stays under that
+
+_VPND_URL = "https://api.vpndetection.io/{ip}"
+# Any of these marks the address [PROXY/VPN]; is_hosting marks it [DATACENTER].
+_VPND_PROXY_FLAGS = (
+    "is_vpn", "is_tor", "is_relay", "is_resproxy", "is_dcproxy",
+    "is_mobproxy", "is_pubproxy", "is_ispproxy",
+)
 
 
 def _is_private(ip: str) -> bool:
@@ -56,6 +67,8 @@ class GeoIP:
         self._cache: Dict[str, Dict] = {}
         self._lock      = asyncio.Lock()
         self._last_req  = 0.0
+        self._vpn_check = (geo_cfg.get("vpn_check") or "").lower()
+        self._vpnd_key  = geo_cfg.get("vpndetection_api_key") or ""
 
         if self._mmdb_path:
             self._reader = self._load_mmdb(self._mmdb_path)
@@ -94,6 +107,8 @@ class GeoIP:
         # MaxMind is a local file read (no rate limit); ip-api is throttled
         # by _lookup_ipapi's own _REQUEST_GAP pacing.
         result = self._lookup_maxmind(ip) if self._reader else await self._lookup_ipapi(ip)
+        if self._vpn_check == "vpndetection":
+            _merge_vpndetection(result, await self._lookup_vpndetection(ip))
         result["_ts"] = time.time()
 
         async with self._lock:
@@ -151,6 +166,25 @@ class GeoIP:
             pass
         return self._unknown()
 
+    async def _lookup_vpndetection(self, ip: str) -> Optional[Dict[str, Any]]:
+        headers = {"Accept": "application/json", "User-Agent": "cnsl"}
+        if self._vpnd_key:
+            headers["Authorization"] = f"Bearer {self._vpnd_key}"
+        try:
+            import aiohttp
+            async with aiohttp.ClientSession() as s:
+                async with s.get(
+                    _VPND_URL.format(ip=ip),
+                    headers=headers,
+                    timeout=aiohttp.ClientTimeout(total=5),
+                ) as r:
+                    if r.status != 200:
+                        return None
+                    data = await r.json(content_type=None)
+        except Exception:
+            return None
+        return data if isinstance(data, dict) else None
+
     def _unknown(self) -> Dict[str, Any]:
         return {
             "country": "Unknown", "countryCode": "??", "city": "",
@@ -170,3 +204,15 @@ class GeoIP:
                 self._reader.close()
             except Exception:
                 pass
+
+
+def _merge_vpndetection(result: Dict[str, Any], data: Optional[Dict[str, Any]]) -> None:
+    """Set proxy/hosting from a VPNDetection answer. A flag the answer leaves
+    out (the VPN flag without a key past the first lookups, hosting without
+    a paid key) is unknown, so it keeps what the geo backend said."""
+    if not data:
+        return
+    if any(data.get(f) is True for f in _VPND_PROXY_FLAGS):
+        result["proxy"] = True
+    if data.get("is_hosting") is True:
+        result["hosting"] = True
