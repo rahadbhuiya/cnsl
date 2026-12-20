@@ -3,7 +3,7 @@ cnsl/geoip.py -- GeoIP enrichment (offline MaxMind + online fallback).
 
 Priority:
   1. MaxMind GeoLite2-City.mmdb  (offline, fast, accurate)
-  2. ip-api.com                  (online, free, no key -- fallback)
+  2. Online provider             (ip-api.com default, or ip2location.io via "provider": "ip2location")
 
 MaxMind setup (free):
   1. Register at https://www.maxmind.com/en/geolite2/signup
@@ -32,7 +32,8 @@ _PRIVATE_NETS = [
     ipaddress.ip_network("169.254.0.0/16"),
 ]
 
-_API_URL     = "https://ip-api.com/json/{ip}?fields=status,country,countryCode,city,isp,org,as,proxy,hosting"
+_API_URL          = "https://ip-api.com/json/{ip}?fields=status,country,countryCode,city,isp,org,as,proxy,hosting"
+_IP2LOCATION_URL  = "https://api.ip2location.io/"
 _CACHE_TTL   = 3600 * 6   # 6h -- geo data rarely changes; keeps repeat lookups off the free API
 _REQUEST_GAP = 1.4        # ip-api.com's free tier is ~45 req/min; 1.4s spacing stays under that
 
@@ -75,6 +76,8 @@ class GeoIP:
         self._cache: Dict[str, Dict] = {}
         self._lock      = asyncio.Lock()
         self._last_req  = 0.0
+        self._provider  = str(geo_cfg.get("provider") or "ip-api").strip().lower()
+        self._ip2l_key  = str(geo_cfg.get("ip2location_api_key") or "").strip()
         self._vpn_check = str(geo_cfg.get("vpn_check") or "").strip().lower()
         self._vpnd_key  = str(geo_cfg.get("vpndetection_api_key") or "").strip()
 
@@ -94,7 +97,11 @@ class GeoIP:
 
     @property
     def backend(self) -> str:
-        return "maxmind" if self._reader else "ip-api"
+        if self._reader:
+            return "maxmind"
+        if self._provider == "ip2location":
+            return "ip2location"
+        return "ip-api"
 
     async def lookup(self, ip: str) -> Dict[str, Any]:
         if not _is_valid_ip(ip):
@@ -114,9 +121,13 @@ class GeoIP:
             if cached and (time.time() - cached.get("_ts", 0)) < _CACHE_TTL:
                 return cached
 
-        # MaxMind is a local file read (no rate limit); ip-api is throttled
-        # by _lookup_ipapi's own _REQUEST_GAP pacing.
-        result = self._lookup_maxmind(ip) if self._reader else await self._lookup_ipapi(ip)
+        # MaxMind is a local file read (no rate limit); online providers run async.
+        if self._reader:
+            result = self._lookup_maxmind(ip)
+        elif self._provider == "ip2location":
+            result = await self._lookup_ip2location(ip)
+        else:
+            result = await self._lookup_ipapi(ip)
         if self._vpn_check == "vpndetection":
             _merge_vpndetection(result, await self._lookup_vpndetection(ip))
         result["_ts"] = time.time()
@@ -176,6 +187,26 @@ class GeoIP:
             pass
         return self._unknown()
 
+    async def _lookup_ip2location(self, ip: str) -> Dict[str, Any]:
+        params = {"ip": ip}
+        if self._ip2l_key:
+            params["key"] = self._ip2l_key
+        try:
+            import aiohttp
+            async with aiohttp.ClientSession() as s:
+                async with s.get(
+                    _IP2LOCATION_URL,
+                    params=params,
+                    headers={"Accept": "application/json", "User-Agent": "cnsl"},
+                    timeout=aiohttp.ClientTimeout(total=5),
+                ) as r:
+                    if r.status != 200:
+                        return self._unknown()
+                    data = await r.json(content_type=None)
+            return _parse_ip2location(data)
+        except Exception:
+            return self._unknown()
+
     async def _lookup_vpndetection(self, ip: str) -> Optional[Dict[str, Any]]:
         headers = {"Accept": "application/json", "User-Agent": "cnsl"}
         if self._vpnd_key:
@@ -226,3 +257,46 @@ def _merge_vpndetection(result: Dict[str, Any], data: Optional[Dict[str, Any]]) 
         result["proxy"] = True
     if data.get("is_hosting") is True:
         result["hosting"] = True
+
+
+def _parse_ip2location(data: Any) -> Dict[str, Any]:
+    if not isinstance(data, dict) or data.get("error"):
+        return {
+            "country": "Unknown", "countryCode": "??", "city": "",
+            "isp": "", "org": "", "as": "", "proxy": False,
+            "hosting": False, "flag": "[??]", "backend": "unknown",
+        }
+    code = str(data.get("country_code") or "").strip().upper()
+    country = str(data.get("country_name") or "").strip()
+    if not code or code == "-":
+        code = "??"
+    if not country or country == "-":
+        country = "Unknown"
+    if code == "??" and country == "Unknown":
+        return {
+            "country": "Unknown", "countryCode": "??", "city": "",
+            "isp": "", "org": "", "as": "", "proxy": False,
+            "hosting": False, "flag": "[??]", "backend": "unknown",
+        }
+    city = str(data.get("city_name") or "").strip()
+    if city == "-":
+        city = ""
+    asn = str(data.get("asn") or "").strip()
+    as_name = str(data.get("as") or "").strip()
+    if asn == "-":
+        asn = ""
+    if as_name == "-":
+        as_name = ""
+    as_full = f"AS{asn} {as_name}".strip() if asn else as_name
+    return {
+        "country":     country,
+        "countryCode": code,
+        "city":        city,
+        "isp":         "",
+        "org":         as_name,
+        "as":          as_full,
+        "proxy":       bool(data.get("is_proxy")),
+        "hosting":     False,
+        "flag":        _flag(code),
+        "backend":     "ip2location",
+    }

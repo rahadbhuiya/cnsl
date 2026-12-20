@@ -132,7 +132,17 @@ MaxMind GeoLite2 (offline, fast, no rate limit):
 
 Download free at https://www.maxmind.com/en/geolite2/signup
 
-If `mmdb_path` is not set, CNSL falls back to ip-api.com (online, 45 req/min).
+If `mmdb_path` is not set, CNSL falls back to `ip-api.com` (online, 45 req/min).
+
+To use [IP2Location.io](https://www.ip2location.io) as the online GeoIP provider instead:
+```json
+"geoip": {
+  "provider": "ip2location",
+  "ip2location_api_key": ""
+}
+```
+
+Keyless requests are limited to 1,000 queries/day. Adding an optional API key (the free plan provides 50,000 queries/month) raises that limit. Responses include country, city, ASN/org, and `is_proxy`.
 
 To tag VPN, Tor and proxy addresses (`[PROXY/VPN]`, `[DATACENTER]`) with either backend, add [VPNDetection](https://vpndetection.io):
 ```json

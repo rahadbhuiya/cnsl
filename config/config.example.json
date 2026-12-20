@@ -151,6 +151,8 @@
   },
   "geoip": {
     "mmdb_path": "/etc/cnsl/GeoLite2-City.mmdb",
+    "provider": "ip-api",
+    "ip2location_api_key": null,
     "vpn_check": null,
     "vpndetection_api_key": null
   },
