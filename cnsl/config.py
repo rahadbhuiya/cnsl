@@ -220,8 +220,10 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "geoip": {
         # Set mmdb_path to use MaxMind offline (faster, unlimited).
         # Download free from https://www.maxmind.com/en/geolite2/signup
-        # Falls back to ip-api.com (online, 45 req/min) if not set.
-        "mmdb_path": None,
+        # Falls back to online provider ("ip-api" default, or "ip2location") if not set.
+        "mmdb_path":            None,
+        "provider":             "ip-api",
+        "ip2location_api_key":  None,
         # "vpndetection" adds VPN, Tor and proxy flags beside either backend.
         "vpn_check":            None,
         "vpndetection_api_key": None,
