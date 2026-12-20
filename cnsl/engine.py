@@ -469,6 +469,24 @@ async def _main_async(args: Any, cfg: Dict) -> None:
     if ml_detector.enabled:
         await logger.log("ml_started", ml_detector.status())
 
+    from .jepa_telemetry import JEPATelemetryClient
+    jepa_client = JEPATelemetryClient(cfg, logger)
+    if jepa_client.enabled:
+        async def _on_jepa_anomaly(res):
+            from .models import Detection, Severity
+            d = Detection(
+                src_ip="localhost",
+                severity=Severity.HIGH,
+                reasons=[f"JEPA telemetry anomaly score={res.get('score', 0):.4f} > {res.get('threshold', 0):.4f}"],
+                fail_count=0,
+                uniq_users=0,
+                window_sec=0,
+            )
+            if notifier:
+                await notifier.send(d, None)
+        jepa_client.on_anomaly = _on_jepa_anomaly
+        tasks.append(asyncio.create_task(jepa_client.run_loop(), name="jepa_telemetry"))
+
     # Multi-log sources (nginx, apache, mysql, ufw, syslog)
     source_health = SourceHealthTracker(cfg)
     tasks.extend(get_log_tasks(cfg, queue, logger, health_tracker=source_health))

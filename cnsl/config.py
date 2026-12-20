@@ -227,6 +227,15 @@ DEFAULT_CONFIG: Dict[str, Any] = {
         "vpndetection_api_key": None,
     },
 
+    #  JEPA Telemetry Anomaly Daemon (optional)
+    "jepa": {
+        "enabled":      False,
+        "endpoint":     "http://127.0.0.1:8080/score",
+        "seq_len":      128,
+        "interval_sec": 2.0,
+        "timeout_sec":  2.0,
+    },
+
     #  Authentication (Phase 1) 
     "auth": {
         "enabled":                    False,
