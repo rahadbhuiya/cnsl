@@ -13,6 +13,7 @@ Built-in public feeds (all free, no API key required):
   Feodo Tracker         feodotracker.abuse.ch                plain
   CINS Army             cinsscore.com                        plain
   NetAPI Honeypot IPs   netapi.com                           plain
+  Vetter Attacker IPs   vetter.sh                            plain
   Spamhaus DROP         spamhaus.org/drop                    CIDR
   Spamhaus EDROP        spamhaus.org/drop                    CIDR
 
@@ -30,6 +31,7 @@ Config (config.json):
       "feodo_tracker":    true,
       "cins_army":        true,
       "netapi_honeypot":  true,
+      "vetter_attackers": false,
       "spamhaus_drop":    false,
       "spamhaus_edrop":   false
     },
@@ -84,6 +86,14 @@ FEED_SOURCES: List[FeedSource] = [
         key  = "netapi_honeypot",
         name = "NetAPI Honeypot Attacker IPs",
         url  = "https://netapi.com/api2/netapi-compromised-ips.txt",
+    ),
+    # IPs that attacked Vetter's own servers and sensors in the last 7 days,
+    # rebuilt hourly. Off by default. Free for use on your own systems, not
+    # for republishing: https://vetter.sh/terms.html
+    FeedSource(
+        key  = "vetter_attackers",
+        name = "Vetter Attacker IPs",
+        url  = "https://vetter.sh/lists/vetter-all-7d.v4.txt",
     ),
     FeedSource(
         key     = "spamhaus_drop",

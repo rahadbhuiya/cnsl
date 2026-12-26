@@ -134,6 +134,7 @@ class TestThreatFeedStats:
         assert feeds["emerging_threats"]["enabled"] is True
         assert feeds["feodo_tracker"]["enabled"]    is True
         assert feeds["netapi_honeypot"]["enabled"]  is True
+        assert feeds["vetter_attackers"]["enabled"] is False
         assert feeds["spamhaus_drop"]["enabled"]    is False
         # abuse.ch deprecated the SSLBL IP list on 2025-01-03
         assert "abuse_ch_sslbl" not in feeds
