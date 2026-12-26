@@ -294,6 +294,7 @@
       "feodo_tracker": true,
       "cins_army": true,
       "netapi_honeypot": true,
+      "vetter_attackers": false,
       "spamhaus_drop": false,
       "spamhaus_edrop": false
     }
