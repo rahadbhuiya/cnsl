@@ -182,6 +182,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
             "feodo_tracker":    True,
             "cins_army":        True,
             "netapi_honeypot":  True,
+            "vetter_attackers": False,
             "spamhaus_drop":    False,
             "spamhaus_edrop":   False,
         },

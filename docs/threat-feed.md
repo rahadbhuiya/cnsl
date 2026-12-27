@@ -12,6 +12,7 @@ immediately -- before detection thresholds are reached.
 | Feodo Tracker Botnet C2 | `feodo_tracker` | yes | Plain IPs |
 | CINS Army Score | `cins_army` | yes | Plain IPs |
 | NetAPI Honeypot Attacker IPs | `netapi_honeypot` | yes | Plain IPs |
+| Vetter Attacker IPs | `vetter_attackers` | -- | Plain IPs |
 | Spamhaus DROP | `spamhaus_drop` | -- | CIDR |
 | Spamhaus EDROP | `spamhaus_edrop` | -- | CIDR |
 
@@ -33,6 +34,7 @@ All feeds are free and require no API key.
     "feodo_tracker":    true,
     "cins_army":        true,
     "netapi_honeypot":  true,
+    "vetter_attackers": false,
     "spamhaus_drop":    false,
     "spamhaus_edrop":   false
   }
