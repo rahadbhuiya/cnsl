@@ -3,7 +3,7 @@ FROM python:3.11-slim
 LABEL org.opencontainers.image.title="CNSL"
 LABEL org.opencontainers.image.description="Correlated Network Security Layer v3.4.34"
 LABEL org.opencontainers.image.version="3.4.34"
-LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.licenses="AGPL-3.0-or-later"
 LABEL org.opencontainers.image.source="https://github.com/rahadbhuiya/cnsl"
 
 # System deps: tcpdump (live capture), iptables/ipset (blocking), curl (healthcheck)

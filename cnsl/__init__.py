@@ -22,4 +22,4 @@ See docs/features.md for the full capability list.
 
 __version__ = "3.4.34"
 __author__  = "Rahad Bhuiya"
-__license__ = "MIT"
+__license__ = "AGPL-3.0-or-later"

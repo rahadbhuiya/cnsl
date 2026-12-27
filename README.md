@@ -8,7 +8,7 @@
   <a href="https://github.com/rahadbhuiya/cnsl/actions"><img src="https://github.com/rahadbhuiya/cnsl/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://pypi.org/project/cnsl"><img src="https://img.shields.io/pypi/v/cnsl" alt="PyPI"></a>
   <a href="https://www.python.org"><img src="https://img.shields.io/badge/python-3.10%2B-blue" alt="Python 3.10+"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL%20v3-blue.svg" alt="AGPL-3.0 License"></a>
 </p>
 
 **Correlated log analysis and automated IP blocking for Linux servers.**  
@@ -143,6 +143,10 @@ This project is licensed under the **GNU Affero General Public License v3.0 (AGP
 Under this license, you are free to inspect, run, modify, and host CNSL. However, if you modify CNSL or integrate it into network/cloud services, you are legally required to make your complete modified source code publicly available under the AGPL-3.0 license.
 
 ### Commercial & Enterprise Licensing
-For organizations that wish to deploy CNSL without AGPL-3.0 copyleft obligations, or require custom integrations, high-throughput eBPF filtering, and dedicated enterprise SLA/support:
+For organizations that wish to deploy CNSL without AGPL-3.0 copyleft obligations, or need production deployment assistance:
 
-- **Commercial Inquiries:** Contact `rahadbhuiya2021@gmail.com` or connect via [Exploidus](https://github.com/Exploidus).
+- **Commercial Dual-Licensing:** Proprietary / OEM licensing for SaaS, MSP, and managed security platforms
+- **Production Setup & Hardening:** Turnkey Linux / Kubernetes deployment, multi-node federation, and SIEM/Wazuh integration
+- **Custom Engineering & SLA:** Custom log parsers, detection rules, dedicated support SLA, and high-throughput eBPF/XDP filtering (`xdp-guard`)
+
+- **Inquiries:** Email `rahadbhuiya2021@gmail.com` or connect via [Exploidus](https://github.com/Exploidus).
